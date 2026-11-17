@@ -1,0 +1,199 @@
+.facility-access {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 48%, #26101a 0%, #0b0a11 46%, #030407 85%);
+  color: #f5f7fb;
+  animation: facility-appear .25s ease-out;
+}
+
+.facility-grid {
+  position: absolute;
+  inset: 0;
+  opacity: .4;
+  background-image:
+    linear-gradient(rgba(255,70,95,.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,70,95,.1) 1px, transparent 1px);
+  background-size: 65px 65px;
+  mask-image: radial-gradient(ellipse, black 10%, transparent 75%);
+}
+
+.facility-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -5%;
+  height: 2px;
+  background: #ff4a65;
+  box-shadow: 0 0 24px #ff4057, 0 0 65px #ff4057;
+  opacity: .6;
+  animation: facility-scan 2.5s linear forwards;
+}
+
+.facility-content {
+  position: relative;
+  z-index: 1;
+  width: min(90vw, 650px);
+  text-align: center;
+}
+
+.facility-kicker {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: #ff8296;
+  font: 700 11px monospace;
+  letter-spacing: 3px;
+}
+
+.facility-scanner {
+  position: relative;
+  width: 250px;
+  height: 250px;
+  margin: 30px auto;
+  display: grid;
+  place-items: center;
+}
+
+.facility-orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255,85,110,.4);
+}
+
+.facility-orbit-one {
+  inset: 10px;
+  border-top: 2px solid #ff526d;
+  border-bottom: 2px solid #ff526d;
+  animation: facility-rotate 4s linear infinite;
+}
+
+.facility-orbit-two {
+  inset: 35px;
+  border-left: 2px solid #6ce9d8;
+  border-right: 2px solid #6ce9d8;
+  animation: facility-rotate 3s linear infinite reverse;
+}
+
+.facility-scanner-core {
+  width: 120px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,90,110,.5);
+  border-radius: 50%;
+  background: rgba(255,64,87,.06);
+  color: #ff6079;
+  box-shadow: 0 0 55px rgba(255,64,87,.14);
+}
+
+.facility-stage-1 .facility-scanner-core,
+.facility-stage-2 .facility-scanner-core {
+  color: #65f0d8;
+  border-color: #65f0d8;
+  box-shadow: 0 0 55px rgba(101,240,216,.15);
+}
+
+.facility-scanner-line {
+  position: absolute;
+  width: 150px;
+  height: 2px;
+  background: #ff4057;
+  box-shadow: 0 0 16px #ff4057;
+  animation: facility-line 1s ease-in-out infinite alternate;
+}
+
+.facility-stage-1 .facility-scanner-line,
+.facility-stage-2 .facility-scanner-line {
+  display: none;
+}
+
+.facility-status-code {
+  font: 700 11px monospace;
+  letter-spacing: 4px;
+  color: #ff8b9c;
+}
+
+.facility-content h1 {
+  margin: 16px 0;
+  font-size: clamp(34px, 6vw, 68px);
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+
+.facility-content h1 span {
+  color: #ff526d;
+}
+
+.facility-stage-1 h1 span,
+.facility-stage-2 h1 span {
+  color: #65f0d8;
+}
+
+.facility-content p {
+  color: #d7dce6;
+  font: 700 12px monospace;
+  letter-spacing: 2px;
+  min-height: 20px;
+}
+
+.facility-loading {
+  width: min(100%, 450px);
+  height: 3px;
+  margin: 34px auto;
+  background: rgba(255,255,255,.15);
+  overflow: hidden;
+}
+
+.facility-loading-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff4057, #65f0d8);
+  transform-origin: left;
+  animation: facility-progress 2.5s linear forwards;
+}
+
+.facility-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font: 10px monospace;
+  letter-spacing: 1px;
+  color: #8995a5;
+}
+
+@keyframes facility-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes facility-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes facility-scan {
+  to { top: 105%; }
+}
+
+@keyframes facility-line {
+  from { transform: translateY(-45px); }
+  to { transform: translateY(45px); }
+}
+
+@keyframes facility-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .facility-access *,
+  .facility-access *::before,
+  .facility-access *::after {
+    animation: none !important;
+  }
+}

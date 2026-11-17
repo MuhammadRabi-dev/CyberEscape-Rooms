@@ -1,0 +1,789 @@
+/* ==========================================================================
+   Cyber Mentor (PIXEL) - 2.5D Animated Cyber Companion Styles (Phase 2)
+   ========================================================================== */
+
+.cyber-mentor-dock {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none; /* Allows clicks to pass through empty regions */
+}
+
+.cyber-mentor-dock * {
+  pointer-events: auto; /* Re-enable pointer events on interactive elements */
+}
+
+/* 2.5D Perspective Viewport */
+.mentor-stage {
+  position: relative;
+  perspective: 900px;
+  perspective-origin: 50% 60%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Smooth Gentle Floating Animation with Slight Rotation */
+.mentor-float-wrapper {
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: mentor-float 4.4s ease-in-out infinite;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@keyframes mentor-float {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-6px) rotate(1.2deg);
+  }
+  65% {
+    transform: translateY(-9px) rotate(-0.8deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+}
+
+/* 2.5D Parallax Tilt Frame */
+.mentor-tilt-frame {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.08s ease-out;
+}
+
+/* Ambient Cyan Light Aura */
+.mentor-ambient-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160px;
+  height: 160px;
+  transform: translate(-50%, -50%) translateZ(-40px);
+  background: radial-gradient(circle, rgba(70, 230, 212, 0.28) 0%, rgba(70, 230, 212, 0.08) 45%, transparent 70%);
+  filter: blur(28px);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.mentor-stage:hover .mentor-ambient-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) translateZ(-40px) scale(1.25);
+  background: radial-gradient(circle, rgba(70, 230, 212, 0.45) 0%, rgba(70, 230, 212, 0.16) 50%, transparent 75%);
+}
+
+/* Expanding Cyan Pulse Ring emitted on hover */
+.pixel-hover-pulse-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 2px solid rgba(70, 230, 212, 0.85);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.65);
+  z-index: 1;
+}
+
+.mentor-stage:hover .pixel-hover-pulse-ring {
+  animation: pixel-pulse-ripple 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+@keyframes pixel-pulse-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.65);
+    opacity: 0.95;
+    box-shadow: 0 0 16px rgba(70, 230, 212, 0.9), inset 0 0 10px rgba(70, 230, 212, 0.5);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.45);
+    opacity: 0;
+    box-shadow: 0 0 45px rgba(70, 230, 212, 0);
+  }
+}
+
+/* Anti-Gravity Thruster Glow Pulse */
+.pixel-thruster-field {
+  animation: thruster-pulse 4.4s ease-in-out infinite;
+  transform-origin: 100px 216px;
+}
+
+@keyframes thruster-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(0.82);
+    opacity: 0.35;
+  }
+}
+
+/* Holographic Orbit Ring Spin */
+.pixel-orbit-spin {
+  animation: orbit-rotate 22s linear infinite;
+  transform-origin: 0 0;
+}
+
+@keyframes orbit-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Antenna Comms Pulsing LED */
+.pixel-antenna-led {
+  animation: antenna-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes antenna-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+}
+
+/* Expressive Optic Eyes Idle Blink (Vector Fallback) */
+.pixel-eye {
+  transform-origin: 0 0;
+  animation: eye-blink 5.2s infinite ease-in-out;
+}
+
+@keyframes eye-blink {
+  0%, 94%, 98%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+.pixel-eyes-perked {
+  filter: drop-shadow(0 0 8px #46e6d4);
+}
+
+/* Hover Teaser Speech Bubble ("Psst! Found something interesting?") */
+.mentor-teaser-bubble {
+  position: absolute;
+  top: -36px;
+  right: 50%;
+  transform: translateX(50%);
+  background: rgba(13, 22, 38, 0.94);
+  border: 1px solid rgba(70, 230, 212, 0.65);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), 0 0 14px rgba(70, 230, 212, 0.3);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #46e6d4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(50%) translateY(4px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(8px);
+  z-index: 5;
+}
+
+.mentor-teaser-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #46e6d4;
+}
+
+.mentor-stage:hover .mentor-teaser-bubble {
+  opacity: 1;
+  transform: translateX(50%) translateY(0);
+}
+
+/* Minimized Dock Pill */
+.mentor-minimized-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(16, 26, 45, 0.95), rgba(8, 14, 25, 0.98));
+  border: 1px solid rgba(70, 230, 212, 0.5);
+  border-radius: 9999px;
+  padding: 8px 14px 8px 10px;
+  color: #edf5ff;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 20px rgba(70, 230, 212, 0.25);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mentor-minimized-pill:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: #46e6d4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 25px rgba(70, 230, 212, 0.45);
+}
+
+/* ==========================================================================
+   PIXEL Character Artwork (Official 2D Asset in 2.5D Frame)
+   ========================================================================== */
+
+.pixel-character-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  user-select: none;
+}
+
+.pixel-img-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+}
+
+/* Character Image with Transparent Surroundings & Aspect Ratio */
+.pixel-character-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1312 / 1199;
+  object-fit: contain;
+  display: block;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 0 10px rgba(70, 230, 212, 0.45)) drop-shadow(0 0 24px rgba(70, 230, 212, 0.2));
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.28s ease;
+  will-change: transform, filter;
+}
+
+/* On hover: PIXEL leans forward, slightly enlarges, and emits cyan glow */
+.mentor-stage:hover .pixel-character-img,
+.pixel-character-img.is-hovered {
+  transform: scale(1.08) translateZ(16px) rotateX(6deg) !important;
+  filter: drop-shadow(0 0 16px rgba(70, 230, 212, 0.85)) drop-shadow(0 0 36px rgba(70, 230, 212, 0.45));
+}
+
+/* Subtle Eye-Blink Overlay on character artwork */
+.pixel-eyelid-overlay {
+  position: absolute;
+  top: 41%;
+  left: 36%;
+  width: 28%;
+  height: 12%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pixel-eyelid {
+  width: 44%;
+  height: 100%;
+  background: #060b13;
+  border-radius: 4px;
+  transform-origin: center top;
+  transform: scaleY(0);
+  animation: pixel-optic-blink 5.2s infinite ease-in-out;
+}
+
+.eyelid-left {
+  margin-right: 3%;
+}
+
+.eyelid-right {
+  margin-left: 3%;
+}
+
+@keyframes pixel-optic-blink {
+  0%, 93%, 97%, 100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  95% {
+    transform: scaleY(1);
+    opacity: 0.95;
+    box-shadow: 0 0 6px rgba(70, 230, 212, 0.4);
+  }
+}
+
+.pixel-eyelid-glow {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #46e6d4;
+  opacity: 0;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 0 4px #46e6d4);
+  animation: pixel-slit-glow 5.2s infinite ease-in-out;
+}
+
+@keyframes pixel-slit-glow {
+  0%, 93%, 97%, 100% {
+    opacity: 0;
+  }
+  95% {
+    opacity: 0.9;
+  }
+}
+
+/* Click Bounce Reaction */
+.pixel-character-frame.pixel-bouncing {
+  animation: pixel-bounce-react 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes pixel-bounce-react {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  25% {
+    transform: translateY(-16px) scale(0.92, 1.1) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(3px) scale(1.06, 0.94) rotate(0.8deg);
+  }
+  75% {
+    transform: translateY(-4px) scale(0.98, 1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Thruster Glow underneath Character */
+.pixel-character-thruster {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(-15px);
+  width: 75%;
+  height: 14px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(70, 230, 212, 0.65) 0%, rgba(70, 230, 212, 0.2) 40%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: thruster-pulse 4.4s ease-in-out infinite;
+}
+
+/* Holographic Cyan Halo Layer */
+.pixel-character-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) translateZ(-25px);
+  width: 110%;
+  height: 110%;
+  border-radius: 50%;
+  border: 1px dashed rgba(70, 230, 212, 0.22);
+  pointer-events: none;
+  animation: orbit-rotate 24s linear infinite;
+}
+
+/* Occasional Glitch Animation on Image */
+.pixel-character-frame.pixel-glitching .pixel-character-img {
+  animation: pixel-img-glitch 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+@keyframes pixel-img-glitch {
+  0% {
+    transform: scale(1) translate(0);
+    filter: drop-shadow(0 0 10px rgba(70, 230, 212, 0.45));
+  }
+  20% {
+    transform: scale(1.04) translate(-3px, 1.5px) skewX(-1.5deg);
+    filter: drop-shadow(-3px 0 0 rgba(255, 64, 87, 0.85)) drop-shadow(3px 0 0 rgba(70, 230, 212, 0.95)) drop-shadow(0 0 20px rgba(70, 230, 212, 0.6));
+  }
+  40% {
+    transform: scale(1.04) translate(3px, -1px) skewX(1.5deg);
+    filter: drop-shadow(3px 0 0 rgba(255, 64, 87, 0.8)) drop-shadow(-3px 0 0 rgba(70, 230, 212, 0.95));
+  }
+  60% {
+    transform: scale(1.02) translate(-1.5px, 0.5px);
+    filter: drop-shadow(-1.5px 0 0 rgba(255, 64, 87, 0.6));
+  }
+  80% {
+    transform: scale(1.01) translate(1px, -0.5px);
+    filter: drop-shadow(0 0 14px rgba(70, 230, 212, 0.6));
+  }
+  100% {
+    transform: scale(1) translate(0);
+    filter: drop-shadow(0 0 10px rgba(70, 230, 212, 0.45));
+  }
+}
+
+/* ==========================================================================
+   Holographic Dialogue Panel (Interactive Cyber Console)
+   ========================================================================== */
+
+.mentor-dialogue-window {
+  width: min(92vw, 420px);
+  margin-bottom: 14px;
+  background: linear-gradient(145deg, rgba(14, 23, 40, 0.97) 0%, rgba(7, 12, 22, 0.98) 100%);
+  border: 1px solid rgba(70, 230, 212, 0.5);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 35px rgba(70, 230, 212, 0.22);
+  backdrop-filter: blur(16px);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  animation: dialogue-reveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes dialogue-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Corner Reticle Accents */
+.dialogue-corner-accent {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+.dialogue-corner-tl { top: 4px; left: 4px; border-top: 2px solid #46e6d4; border-left: 2px solid #46e6d4; }
+.dialogue-corner-tr { top: 4px; right: 4px; border-top: 2px solid #46e6d4; border-right: 2px solid #46e6d4; }
+.dialogue-corner-bl { bottom: 4px; left: 4px; border-bottom: 2px solid #46e6d4; border-left: 2px solid #46e6d4; }
+.dialogue-corner-br { bottom: 4px; right: 4px; border-bottom: 2px solid #46e6d4; border-right: 2px solid #46e6d4; }
+
+/* Dialogue Header */
+.dialogue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(70, 230, 212, 0.2);
+  margin-bottom: 12px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}
+
+.dialogue-speaker-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.speaker-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #46e6d4;
+  box-shadow: 0 0 10px #46e6d4;
+  animation: beacon-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes beacon-blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.85); }
+}
+
+.speaker-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #edf5ff;
+}
+
+/* Audio Waveform Equalizer Animation (Dynamic on Speech) */
+.dialogue-waveform {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 14px;
+  padding: 0 2px;
+}
+
+.dialogue-waveform.is-idle .waveform-bar {
+  height: 25% !important;
+  opacity: 0.35;
+  animation: none !important;
+  transition: height 0.3s ease, opacity 0.3s ease;
+}
+
+.dialogue-waveform.is-speaking .waveform-bar {
+  animation: wave-bar 0.9s ease-in-out infinite alternate;
+}
+
+.waveform-bar {
+  width: 2.5px;
+  background: #46e6d4;
+  border-radius: 1px;
+}
+
+.waveform-bar:nth-child(1) { height: 40%; animation-delay: 0.08s; }
+.waveform-bar:nth-child(2) { height: 95%; animation-delay: 0.22s; }
+.waveform-bar:nth-child(3) { height: 60%; animation-delay: 0.36s; }
+.waveform-bar:nth-child(4) { height: 100%; animation-delay: 0.14s; }
+.waveform-bar:nth-child(5) { height: 50%; animation-delay: 0.3s; }
+
+@keyframes wave-bar {
+  0% { transform: scaleY(0.3); opacity: 0.5; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+/* Subtitle & Dialogue Speech Content Box */
+.dialogue-bubble-box {
+  background: rgba(8, 14, 25, 0.75);
+  border: 1px solid rgba(70, 230, 212, 0.25);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  position: relative;
+  min-height: 72px;
+}
+
+.dialogue-prompt-tag {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  color: #9cc8ff;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  letter-spacing: 0.04em;
+}
+
+.dialogue-text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #d9e6f7;
+  font-weight: 400;
+}
+
+/* Interactive Controls Bar: Talk, Stop, Minimize */
+.dialogue-controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(70, 230, 212, 0.15);
+}
+
+.dialogue-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-talk {
+  background: rgba(70, 230, 212, 0.16);
+  border: 1px solid rgba(70, 230, 212, 0.6);
+  color: #46e6d4;
+}
+
+.btn-talk:hover {
+  background: rgba(70, 230, 212, 0.3);
+  box-shadow: 0 0 16px rgba(70, 230, 212, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-talk.active-speaking {
+  background: #46e6d4;
+  color: #080b12;
+  box-shadow: 0 0 20px rgba(70, 230, 212, 0.6);
+}
+
+.btn-stop {
+  background: rgba(255, 64, 87, 0.12);
+  border: 1px solid rgba(255, 64, 87, 0.45);
+  color: #ff8795;
+}
+
+.btn-stop:hover:not(:disabled) {
+  background: rgba(255, 64, 87, 0.24);
+  border-color: #ff4057;
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(255, 64, 87, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-minimize {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #c4d4ea;
+  margin-left: auto;
+}
+
+.btn-minimize:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* Quick Topic & Dialogue Preset Buttons */
+.dialogue-topics-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.dialogue-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: rgba(22, 34, 55, 0.85);
+  border: 1px solid rgba(70, 230, 212, 0.25);
+  color: #c4d4ea;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 0.03em;
+}
+
+.dialogue-chip-btn:hover {
+  background: rgba(70, 230, 212, 0.15);
+  border-color: #46e6d4;
+  color: #edf5ff;
+  transform: translateY(-1px);
+}
+
+.dialogue-chip-btn.chip-active {
+  background: rgba(70, 230, 212, 0.25);
+  border-color: #46e6d4;
+  color: #46e6d4;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(70, 230, 212, 0.2);
+}
+
+/* Dialogue Footer / Status Bar */
+.dialogue-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 9px;
+  color: #7b8ea4;
+}
+
+.art-approved-badge {
+  color: #46e6d4;
+  background: rgba(70, 230, 212, 0.1);
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(70, 230, 212, 0.35);
+  letter-spacing: 0.06em;
+}
+
+/* ==========================================================================
+   Reduced-Motion Media Query (Accessibility & Chromebook Power Saving)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .mentor-float-wrapper,
+  .pixel-thruster-field,
+  .pixel-orbit-spin,
+  .pixel-antenna-led,
+  .pixel-eye,
+  .pixel-glitching,
+  .pixel-character-thruster,
+  .pixel-character-halo,
+  .pixel-character-frame.pixel-glitching .pixel-character-img,
+  .pixel-character-frame.pixel-bouncing,
+  .pixel-eyelid,
+  .pixel-eyelid-glow,
+  .pixel-hover-pulse-ring,
+  .waveform-bar,
+  .speaker-status-dot {
+    animation: none !important;
+  }
+
+  .mentor-stage:hover .mentor-ambient-glow,
+  .mentor-tilt-frame {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .mentor-stage:hover .pixel-character-img,
+  .pixel-character-img.is-hovered {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .mentor-dialogue-window {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Responsive Viewports
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .cyber-mentor-dock {
+    bottom: 14px;
+    right: 14px;
+  }
+
+  .pixel-character-frame {
+    width: 100px !important;
+  }
+
+  .mentor-dialogue-window {
+    width: calc(100vw - 28px);
+    padding: 14px;
+    margin-bottom: 10px;
+    max-height: 72vh;
+    overflow-y: auto;
+  }
+
+  .dialogue-text {
+    font-size: 12px;
+  }
+
+  .dialogue-action-btn {
+    padding: 5px 9px;
+    font-size: 10px;
+  }
+}

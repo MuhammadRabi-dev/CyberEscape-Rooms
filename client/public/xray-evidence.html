@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLACKSITE | Evidence Archive</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#070a0f;color:#e9edf5;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 75% 15%,#641c2633,transparent 60%);pointer-events:none}
+main{position:relative;max-width:1050px;margin:auto;padding:32px 20px 60px}
+a{color:#f77982;text-decoration:none}
+.top{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+.eyebrow{font:12px monospace;letter-spacing:3px;color:#f16e79}
+h1{font-size:clamp(30px,5vw,52px);margin:18px 0 8px}
+h1 span{color:#f16e79}
+p{color:#aab4c4;line-height:1.6}
+.panel{background:#101720e8;border:1px solid #34404b;border-radius:12px;padding:22px;margin-top:22px}
+.case{border-left:3px solid #f16e79}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+button{cursor:pointer;font:inherit}
+.file{background:#141d28;border:1px solid #394450;color:#e8edf5;padding:18px;text-align:left;border-radius:10px;min-height:150px;transition:.2s}
+.file:hover,.file:focus-visible{border-color:#fa7783;background:#20232d}
+.file.active{border-color:#fa7783;box-shadow:0 0 0 1px #fa778355}
+.file strong{display:block;margin:14px 0 8px}
+.file small{color:#9faec0;line-height:1.5}
+.tag{font:11px monospace;color:#ff929b;letter-spacing:1px}
+.detail{display:none}
+.detail.visible{display:block}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e15;border:1px solid #2b3744;border-radius:8px;padding:17px;color:#c4d6e8;line-height:1.8;font-size:13px}
+label{display:block;margin:14px 0;color:#d8e0eb}
+select{display:block;width:100%;max-width:520px;margin-top:8px;background:#0b121b;color:white;border:1px solid #485767;border-radius:8px;padding:12px;font:inherit}
+.action{background:#f16e79;border:0;border-radius:8px;padding:13px 20px;color:#16070b;font-weight:800;margin-top:12px}
+.action:hover{background:#ffa0a8}
+.feedback{margin-top:16px;padding:15px;border-radius:8px;background:#141d28;border:1px solid #394450;line-height:1.6}
+.success{border-color:#5ec8aa;color:#b4f5dc}
+.error{border-color:#f16e79;color:#ffb5bb}
+.hint{background:none;border:1px solid #52606d;color:#c8d3df;border-radius:8px;padding:11px 15px;margin-left:8px}
+footer{font:11px monospace;letter-spacing:2px;color:#8491a1;margin-top:35px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.file{min-height:105px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#network-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 1;
+}
+body::before { z-index: 0; }
+main { position: relative; z-index: 1; }
+
+</style>
+</head>
+<body>
+<canvas id="network-bg" aria-hidden="true"></canvas>
+<main>
+<div class="top">
+<div class="eyebrow">BLACKSITE / XR-001 / EVIDENCE ARCHIVE</div>
+<a href="/xray-preview.html">← RETURN TO LAB</a>
+</div>
+<h1>THE <span>FALSE INVITATION</span></h1>
+<p>Evidence recovered from analyst Ayaan Malik's fictional mailbox. Determine which message may have initiated the incident.</p>
+
+<section class="panel case">
+<div class="eyebrow">CASE BRIEF / 02:11</div>
+<p>At 02:11, Ayaan received a conference-themed message. At 02:13, a link was opened. A suspicious sign-in followed at 02:17. Investigators recovered three candidate messages.</p>
+<strong>OBJECTIVE:</strong> Inspect the messages and identify the suspicious sender domain and supporting evidence.
+</section>
+
+<section class="panel">
+<div class="eyebrow">RECOVERED EMAILS / SELECT TO INSPECT</div>
+<div class="grid">
+<button class="file" data-id="a" onclick="inspect('a')">
+<span class="tag">FILE E-01</span>
+<strong>Weekly Team Notes</strong>
+<small>From: operations@blacksite.example<br>Received: 01:48</small>
+</button>
+<button class="file" data-id="b" onclick="inspect('b')">
+<span class="tag">FILE E-02</span>
+<strong>Conference Access Required</strong>
+<small>From: registration@cyber-summit-access.example<br>Received: 02:11</small>
+</button>
+<button class="file" data-id="c" onclick="inspect('c')">
+<span class="tag">FILE E-03</span>
+<strong>Security Awareness Digest</strong>
+<small>From: training@blacksite.example<br>Received: 02:26</small>
+</button>
+</div>
+<div id="details" class="detail">
+<h2 id="subject"></h2>
+<pre id="headers"></pre>
+<p id="bodyText"></p>
+</div>
+</section>
+
+<section class="panel">
+<div class="eyebrow">FORENSIC ANALYSIS / SUBMIT FINDINGS</div>
+<label>1. Which recovered message is most suspicious?
+<select id="choice">
+<option value="">Choose a file</option>
+<option value="a">E-01 — Weekly Team Notes</option>
+<option value="b">E-02 — Conference Access Required</option>
+<option value="c">E-03 — Security Awareness Digest</option>
+</select></label>
+<label>2. Which observation best supports your assessment?
+<select id="reason">
+<option value="">Choose your reasoning</option>
+<option value="timing">It arrived late at night, so it must be malicious</option>
+<option value="domain">Its sender domain differs from the stated conference organizer's official domain</option>
+<option value="urgent">It uses urgent language, which alone proves malicious intent</option>
+<option value="format">Its message is formatted as an HTML email</option>
+</select></label>
+<button class="action" onclick="validate()">SUBMIT EVIDENCE</button>
+<button class="hint" onclick="hint()">REQUEST HINT</button>
+<div id="feedback" class="feedback" role="status" aria-live="polite">STATUS: Awaiting analyst findings.</div>
+</section>
+<footer>XR-001 / FICTIONAL TRAINING DATA / EVIDENCE INTEGRITY ACTIVE</footer>
+</main>
+<script>
+const messages={
+a:{
+subject:"Weekly Team Notes",
+headers:"From: operations@blacksite.example\nTo: ayaan@blacksite.example\nDate: 01:48\nSubject: Weekly Team Notes\nLinks: None",
+body:"Internal team notes with no external links."
+},
+b:{
+subject:"Conference Access Required",
+headers:"From: registration@cyber-summit-access.example\nTo: ayaan@blacksite.example\nDate: 02:11\nSubject: Conference Access Required\nClaimed organizer: Cyber Summit\nOrganizer's published domain (case record): cybersummit.example\nLink shown: https://cyber-summit-access.example/verify",
+body:"Your conference badge is pending. Verify your registration immediately to prevent cancellation. The sender's domain is not the organizer's published domain."
+},
+c:{
+subject:"Security Awareness Digest",
+headers:"From: training@blacksite.example\nTo: ayaan@blacksite.example\nDate: 02:26\nSubject: Security Awareness Digest\nLinks: None",
+body:"Internal awareness bulletin distributed after the reported suspicious sign-in."
+}
+};
+function inspect(id){
+const msg=messages[id];
+document.querySelectorAll(".file").forEach(el=>el.classList.toggle("active",el.dataset.id===id));
+document.getElementById("details").classList.add("visible");
+document.getElementById("subject").textContent=msg.subject;
+document.getElementById("headers").textContent=msg.headers;
+document.getElementById("bodyText").textContent=msg.body;
+}
+function hint(){
+const el=document.getElementById("feedback");
+el.className="feedback";
+el.textContent="HINT: Compare the claimed organizer's published domain with the sender's actual domain. Time and urgency are clues, not proof by themselves.";
+}
+function validate(){
+const choice=document.getElementById("choice").value;
+const reason=document.getElementById("reason").value;
+const el=document.getElementById("feedback");
+if(!choice||!reason){
+el.className="feedback error";
+el.textContent="INCOMPLETE: Select both a message and an evidence-based reason.";
+return;
+}
+if(choice==="b"&&reason==="domain"){
+el.className="feedback success";
+el.textContent="EVIDENCE VERIFIED ✓ E-02 is the strongest lead. The sender domain cyber-summit-access.example differs from the organizer's published cybersummit.example domain. This supports suspicion, but does not alone prove account compromise. Lead recorded for the next investigation stage.";
+sessionStorage.setItem("blacksite_xray_evidence","verified");
+}else{
+el.className="feedback error";
+el.textContent="FINDINGS NOT VERIFIED. Re-examine the message headers and compare domains. Avoid treating timing, urgency or formatting alone as conclusive evidence.";
+}
+}
+</script>
+
+<script>
+(() => {
+  const canvas = document.getElementById('network-bg');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let nodes = [];
+  let width, height, raf;
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+
+    const count = Math.min(75, Math.max(25, Math.floor(width * height / 18000)));
+
+    nodes = Array.from({length: count}, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      r: Math.random() * 1.8 + 1.2
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+
+        if (distance < 165) {
+          const alpha = (1 - distance / 165) * 0.62;
+          ctx.strokeStyle = `rgba(255, 45, 76, ${alpha})`;
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 65, 90, 1)';
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = '#ff1744';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      if (!reduceMotion) {
+        a.x += a.vx;
+        a.y += a.vy;
+
+        if (a.x < 0 || a.x > width) a.vx *= -1;
+        if (a.y < 0 || a.y > height) a.vy *= -1;
+      }
+    }
+
+    if (!reduceMotion && !document.hidden) {
+      raf = requestAnimationFrame(draw);
+    }
+  }
+
+  function resume() {
+    cancelAnimationFrame(raf);
+    if (!document.hidden) draw();
+  }
+
+  resize();
+  draw();
+
+  window.addEventListener('resize', () => {
+    resize();
+    resume();
+  });
+
+  document.addEventListener('visibilitychange', resume);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+build/
+coverage/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Development backups
+APP_BACKUP/
+BRIEFING_BACKUP/
+ROOMMAP_BACKUP/
+XRAY_BACKUPS/
+*.bak
+*.backup
+*.before-*.css
+*.before-*.tsx
+
+# Logs and temporary files
+*.log
+.DS_Store
+.cache/
+.vite/
+*.tmp
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Oversized original video
+/client/public/videos/Cyber-vault.mp4
+
+# Additional backup versions
+*.before-*
+*.original.*
