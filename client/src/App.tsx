@@ -211,6 +211,10 @@ export function App() {
     username: string,
     code: string
   ) => {
+    if (arenaMembership) {
+      alert('Exit your current Arena before joining another.');
+      return;
+    }
     if (initializing) return;
 
     setInitializing(true);
@@ -434,6 +438,10 @@ export function App() {
   }, [arenaMembership, arenaDeployed]);
 
   const startSolo = async (username: string) => {
+    if (arenaMembership) {
+      alert('Exit your current Arena before starting Solo mode.');
+      return;
+    }
     if (initializing) return;
     setInitializing(true);
     setSessionError('');
@@ -634,7 +642,18 @@ export function App() {
         {route === 'landing' && <Landing
             setRoute={setRoute}
             completedRooms={completedRooms}
-            onStartMission={() => setShowSelector(true)}
+            onStartMission={() => {
+              if (arenaMembership) {
+                setRoute(
+                  session?.stoppedAt ||
+                  completedRooms.length === 3
+                    ? 'debrief'
+                    : 'rooms'
+                );
+              } else {
+                setShowSelector(true);
+              }
+            }}
           />}
         {route === 'briefing' && <Briefing setRoute={setRoute} />}
         {route === 'rooms' && (
@@ -721,7 +740,7 @@ export function App() {
         )}
       </footer>
 
-      {showSelector && (
+      {showSelector && !arenaMembership && (
         <MissionSelector
           onClose={() => {
             if (!initializing) setShowSelector(false);

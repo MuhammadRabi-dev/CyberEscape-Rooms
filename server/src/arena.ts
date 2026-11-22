@@ -4,7 +4,8 @@ import {
   loadRecords,
   issueCertificate,
   findCertificate
-} from './database';
+} from './storage';
+import { serialized } from './serializedRoute';
 import {
   randomBytes,
   randomUUID,
@@ -50,21 +51,25 @@ type StoredArena = Omit<Arena, 'players'> & {
 
 const arenas = new Map<string, Arena>();
 
-for (const row of loadRecords<StoredArena>('arenas')) {
+export async function restoreArenas() {
+for (const row of await loadRecords<StoredArena>('arenas')) {
   arenas.set(row.id, {
     ...row.payload,
     players: new Map(row.payload.players)
   });
 }
 
-function persistArena(arena: Arena) {
-  saveRecord('arenas', arena.code, {
+  console.log('[BLACKSITE] Restored arenas:', arenas.size);
+}
+
+async function persistArena(arena: Arena) {
+  await saveRecord('arenas', arena.code, {
     ...arena,
     players: [...arena.players.entries()]
   });
 }
 
-console.log('[BLACKSITE] Restored arenas:', arenas.size);
+
 
 const token = () => randomBytes(32).toString('hex');
 
@@ -129,7 +134,7 @@ const FACULTY_MAX_ATTEMPTS = 5;
 const hashKey = (value: string) =>
   createHash('sha256').update(value).digest();
 
-arenaRouter.post('/create', (req, res) => {
+arenaRouter.post('/create', serialized(async (req, res) => {
   const expected = process.env.BLACKSITE_FACULTY_KEY;
 
   if (!expected || expected.length < 24) {
@@ -204,16 +209,16 @@ arenaRouter.post('/create', (req, res) => {
     players: new Map()
   };
 
-  persistArena(arena);
+  await persistArena(arena);
   arenas.set(code, arena);
 
   res.status(201).json({
     ...snapshot(arena),
     hostToken: arena.hostToken
   });
-});
+}));
 
-arenaRouter.get('/:code/state', (req, res) => {
+arenaRouter.get('/:code/state', serialized(async (req, res) => {
   const arena = arenas.get(
     req.params.code.toUpperCase()
   );
@@ -225,9 +230,9 @@ arenaRouter.get('/:code/state', (req, res) => {
   }
 
   res.json(snapshot(arena));
-});
+}));
 
-arenaRouter.post('/:code/join', (req, res) => {
+arenaRouter.post('/:code/join', serialized(async (req, res) => {
   const arena = arenas.get(
     req.params.code.toUpperCase()
   );
@@ -281,16 +286,16 @@ arenaRouter.post('/:code/join', (req, res) => {
   };
 
   arena.players.set(player.id, player);
-  persistArena(arena);
+  await persistArena(arena);
 
   res.status(201).json({
     ...snapshot(arena),
     playerId: player.id,
     playerToken: player.token
   });
-});
+}));
 
-arenaRouter.post('/:code/start', (req, res) => {
+arenaRouter.post('/:code/start', serialized(async (req, res) => {
   const arena = arenas.get(
     req.params.code.toUpperCase()
   );
@@ -326,12 +331,12 @@ arenaRouter.post('/:code/start', (req, res) => {
     player.startedAt = arena.startedAt;
   }
 
-  persistArena(arena);
+  await persistArena(arena);
 
   res.json(snapshot(arena));
-});
+}));
 
-arenaRouter.post('/:code/finish', (req, res) => {
+arenaRouter.post('/:code/finish', serialized(async (req, res) => {
   const arena = arenas.get(
     req.params.code.toUpperCase()
   );
@@ -356,13 +361,13 @@ arenaRouter.post('/:code/finish', (req, res) => {
 
   arena.status = 'finished';
   arena.finishedAt = Date.now();
-  persistArena(arena);
+  await persistArena(arena);
   res.json(snapshot(arena));
-});
+}));
 
 
 // Authenticated multiplayer deployment
-arenaRouter.post('/:code/deploy', (req, res) => {
+arenaRouter.post('/:code/deploy', serialized(async (req, res) => {
   const arena = arenas.get(
     req.params.code.toUpperCase()
   );
@@ -392,7 +397,7 @@ arenaRouter.post('/:code/deploy', (req, res) => {
 
   if (!player.gameSessionId) {
     player.gameSessionId = 'arena_' + randomUUID();
-    persistArena(arena);
+    await persistArena(arena);
   }
 
   res.json({
@@ -418,7 +423,7 @@ arenaRouter.post('/:code/deploy', (req, res) => {
         : undefined
     }
   });
-});
+}));
 
 
 // SERVER-SIDE PUZZLE VALIDATION
@@ -476,7 +481,7 @@ const roomRequirements: Record<string, string[]> = {
   ]
 };
 
-arenaRouter.post('/:code/puzzle', (req, res) => {
+arenaRouter.post('/:code/puzzle', serialized(async (req, res) => {
   const arena = arenas.get(
     req.params.code.toUpperCase()
   );
@@ -583,7 +588,7 @@ arenaRouter.post('/:code/puzzle', (req, res) => {
 
   if (action === 'hint') {
     record.hints = Math.min(3, record.hints + 1);
-    persistArena(arena);
+    await persistArena(arena);
 
     return res.json({
       success: true,
@@ -627,7 +632,7 @@ arenaRouter.post('/:code/puzzle', (req, res) => {
     player.score += pointsAwarded;
   }
 
-  persistArena(arena);
+  await persistArena(arena);
 
   res.json({
     correct,
@@ -635,11 +640,11 @@ arenaRouter.post('/:code/puzzle', (req, res) => {
     totalScore: player.score,
     record
   });
-});
+}));
 
 // VERIFIED CHAMBER COMPLETION
 
-arenaRouter.post('/:code/complete-room', (req, res) => {
+arenaRouter.post('/:code/complete-room', serialized(async (req, res) => {
   const arena = arenas.get(
     req.params.code.toUpperCase()
   );
@@ -711,7 +716,7 @@ arenaRouter.post('/:code/complete-room', (req, res) => {
     pointsAwarded += 100;
   }
 
-  persistArena(arena);
+  await persistArena(arena);
 
   res.json({
     ...snapshot(arena),
@@ -720,11 +725,11 @@ arenaRouter.post('/:code/complete-room', (req, res) => {
     totalScore: player.score,
     completedRooms: player.completedRooms
   });
-});
+}));
 
 // AUTHENTICATED CERTIFICATE ISSUANCE
 
-arenaRouter.post('/:code/certificate', (req, res) => {
+arenaRouter.post('/:code/certificate', serialized(async (req, res) => {
   const arena = arenas.get(
     req.params.code.toUpperCase()
   );
@@ -766,7 +771,7 @@ arenaRouter.post('/:code/certificate', (req, res) => {
     });
   }
 
-  const certificate = issueCertificate({
+  const certificate = await issueCertificate({
     id: 'BS-' + randomBytes(16)
       .toString('hex').toUpperCase(),
     sessionId: player.gameSessionId,
@@ -780,11 +785,11 @@ arenaRouter.post('/:code/certificate', (req, res) => {
   });
 
   res.json(certificate);
-});
+}));
 
 // LIMITED CERTIFICATE VERIFICATION
 
-arenaRouter.get('/verify/:certificateId', (req, res) => {
+arenaRouter.get('/verify/:certificateId', serialized(async (req, res) => {
   const id = req.params.certificateId.toUpperCase();
 
   if (!/^BS-[A-F0-9]{32}$/.test(id)) {
@@ -794,7 +799,7 @@ arenaRouter.get('/verify/:certificateId', (req, res) => {
     });
   }
 
-  const certificate = findCertificate(id);
+  const certificate = await findCertificate(id);
 
   if (!certificate) {
     return res.status(404).json({
@@ -815,4 +820,4 @@ arenaRouter.get('/verify/:certificateId', (req, res) => {
       issuedAt: certificate.issuedAt
     }
   });
-});
+}));

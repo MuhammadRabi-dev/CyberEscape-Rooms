@@ -1,5 +1,6 @@
-import { arenaRouter } from './arena';
-import { saveRecord, loadRecords } from './database';
+import { arenaRouter, restoreArenas } from './arena';
+import { saveRecord, loadRecords, initializeStorage } from './storage';
+import { serialized } from './serializedRoute';
 import express, { Request, Response } from 'express';
 import { resolve } from 'path';
 import { existsSync } from 'fs';
@@ -16,7 +17,22 @@ app.use((_req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   next();
 });
-app.use(express.json());
+app.use(express.json({ limit: '32kb' }));
+
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+
+  if (req.method === 'POST' &&
+      (!req.body ||
+       typeof req.body !== 'object' ||
+       Array.isArray(req.body))) {
+    return res.status(400).json({
+      error: 'JSON object required'
+    });
+  }
+
+  next();
+});
 app.use('/api/v1/arena', arenaRouter);
 
 interface GameSession {
@@ -32,16 +48,21 @@ interface GameSession {
   completedAt?: string;
 }
 
-const sessions: Map<string, GameSession> = new Map(
-  loadRecords<GameSession>('solo_sessions')
-    .map(row => [row.id, row.payload])
-);
+const sessions = new Map<string, GameSession>();
 
-function persistSession(session: GameSession) {
-  saveRecord('solo_sessions', session.id, session);
+async function restoreSessions() {
+  for (const row of await loadRecords<GameSession>('solo_sessions')) {
+    sessions.set(row.id, row.payload);
+  }
+
+  console.log('[BLACKSITE] Restored solo sessions:', sessions.size);
 }
 
-console.log('[BLACKSITE] Restored solo sessions:', sessions.size);
+async function persistSession(session: GameSession) {
+  await saveRecord('solo_sessions', session.id, session);
+}
+
+
 
 // Helper to generate random session ID
 function generateSessionId(): string {
@@ -74,7 +95,7 @@ app.get('/api/v1/challenges/:id', (req: Request, res: Response) => {
 });
 
 // POST /api/v1/sessions
-app.post('/api/v1/sessions', (req: Request, res: Response) => {
+app.post('/api/v1/sessions', serialized(async (req: Request, res: Response) => {
   const username = typeof req.body.username === 'string'
     ? req.body.username.trim()
     : '';
@@ -83,6 +104,26 @@ app.post('/api/v1/sessions', (req: Request, res: Response) => {
       (username.length < 2 || username.length > 24)) {
     return res.status(400).json({
       error: 'Username must contain 2-24 characters'
+    });
+  }
+
+  if (req.body.mode !== undefined &&
+      req.body.mode !== 'solo' &&
+      req.body.mode !== 'guest') {
+    return res.status(400).json({
+      error: 'Unsupported session mode'
+    });
+  }
+
+  if (username.length > 24) {
+    return res.status(400).json({
+      error: 'Username too long'
+    });
+  }
+
+  if (sessions.size >= 5000) {
+    return res.status(503).json({
+      error: 'Session capacity reached'
     });
   }
 
@@ -98,23 +139,35 @@ app.post('/api/v1/sessions', (req: Request, res: Response) => {
     attempts: {},
     startedAt: new Date().toISOString()
   };
-  persistSession(newSession);
+  await persistSession(newSession);
   sessions.set(sessionId, newSession);
   res.status(201).json(newSession);
-});
+}));
 
 // GET /api/v1/sessions/:id
-app.get('/api/v1/sessions/:id', (req: Request, res: Response) => {
+app.get('/api/v1/sessions/:id', serialized(async (req: Request, res: Response) => {
   const session = sessions.get(req.params.id);
   if (!session) {
     return res.status(404).json({ error: 'Session not found' });
   }
   res.json(session);
-});
+}));
 
 // POST /api/v1/sessions/:id/answers
-app.post('/api/v1/sessions/:id/answers', (req: Request, res: Response) => {
+app.post('/api/v1/sessions/:id/answers', serialized(async (req: Request, res: Response) => {
   const { challengeId, answer, hintsUsed = 0 } = req.body;
+
+  if (typeof challengeId !== 'string' ||
+      challengeId.length > 120 ||
+      typeof answer !== 'string' ||
+      answer.length > 2048 ||
+      !Number.isInteger(hintsUsed) ||
+      hintsUsed < 0 ||
+      hintsUsed > 100) {
+    return res.status(400).json({
+      error: 'Invalid answer request'
+    });
+  }
   const session = sessions.get(req.params.id);
 
   if (!session) {
@@ -150,7 +203,7 @@ app.post('/api/v1/sessions/:id/answers', (req: Request, res: Response) => {
     session.score += pointsAwarded;
   }
 
-  persistSession(session);
+  await persistSession(session);
 
   res.json({
     correct: isCorrect,
@@ -160,11 +213,18 @@ app.post('/api/v1/sessions/:id/answers', (req: Request, res: Response) => {
     totalScore: session.score,
     attempts: session.attempts[challengeId]
   });
-});
+}));
 
 // POST /api/v1/sessions/:id/complete
-app.post('/api/v1/sessions/:id/complete', (req: Request, res: Response) => {
+app.post('/api/v1/sessions/:id/complete', serialized(async (req: Request, res: Response) => {
   const { roomId } = req.body;
+
+  if (typeof roomId !== 'string' ||
+      !['x-ray', 'code-breaker', 'spot-the-scam'].includes(roomId)) {
+    return res.status(400).json({
+      error: 'Unsupported chamber'
+    });
+  }
   const session = sessions.get(req.params.id);
 
   if (!session) {
@@ -186,7 +246,7 @@ app.post('/api/v1/sessions/:id/complete', (req: Request, res: Response) => {
     session.completedAt = new Date().toISOString();
   }
 
-  persistSession(session);
+  await persistSession(session);
 
   res.json({
     success: true,
@@ -194,10 +254,10 @@ app.post('/api/v1/sessions/:id/complete', (req: Request, res: Response) => {
     totalScore: session.score,
     status: session.status
   });
-});
+}));
 
 // GET /api/v1/sessions/:id/report
-app.get('/api/v1/sessions/:id/report', (req: Request, res: Response) => {
+app.get('/api/v1/sessions/:id/report', serialized(async (req: Request, res: Response) => {
   const session = sessions.get(req.params.id);
   if (!session) {
     return res.status(404).json({ error: 'Session not found' });
@@ -215,7 +275,7 @@ app.get('/api/v1/sessions/:id/report', (req: Request, res: Response) => {
     summary: 'Player completed Cyber Escape Room modules with strong awareness of privacy, encoding principles, and phishing detection.',
     recommendation: 'Practice continuous cyber hygiene and verify senders before interacting with unverified links or requests.'
   });
-});
+}));
 
 // BLACKSITE PRODUCTION FRONTEND
 
@@ -245,6 +305,17 @@ if (existsSync(frontendIndex)) {
   console.warn('[BLACKSITE] Frontend build not found');
 }
 
-app.listen(PORT, () => {
-  console.log(`Cyber Escape Room API running on port ${PORT}`);
+async function main() {
+  await initializeStorage();
+  await restoreArenas();
+  await restoreSessions();
+
+  app.listen(PORT, () => {
+    console.log(`Cyber Escape Room API running on port ${PORT}`);
+  });
+}
+
+main().catch(() => {
+  console.error('[BLACKSITE] Startup failed: storage unavailable');
+  process.exit(1);
 });
