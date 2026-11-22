@@ -15,6 +15,7 @@ export interface Challenge {
 export interface GameSession {
   id: string;
   mode: string;
+  username?: string;
   status: 'active' | 'completed';
   currentRoom: string;
   score: number;
@@ -22,6 +23,7 @@ export interface GameSession {
   attempts: Record<string, number>;
   startedAt: string;
   completedAt?: string;
+  stoppedAt?: string;
 }
 
 export interface AnswerResponse {

@@ -16,9 +16,11 @@ import { CyberMentor } from '../components/mentor';
 import { MENTOR_CONFIGS } from '../components/mentor/mentorConfig';
 import './Landing.css';
 
+
 interface LandingProps {
   setRoute: (route: string) => void;
   completedRooms: string[];
+  onStartMission: () => void;
 }
 
 interface ParticleNode {
@@ -31,11 +33,12 @@ interface ParticleNode {
   isCrimson?: boolean;
 }
 
-export const Landing: React.FC<LandingProps> = ({ setRoute, completedRooms }) => {
+export const Landing: React.FC<LandingProps> = ({ setRoute, completedRooms, onStartMission }) => {
   const completedCount = completedRooms.length;
   const coreIntegrity = [17, 44, 72, 100][Math.min(completedCount, 3)];
   const facilitySecured = completedCount === 3;
   const [showTrailer, setShowTrailer] = useState(false);
+
   const [activeNodeHover, setActiveNodeHover] = useState<string | null>(null);
   const [isPixelOpen, setIsPixelOpen] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -197,8 +200,8 @@ export const Landing: React.FC<LandingProps> = ({ setRoute, completedRooms }) =>
   }, []);
 
   const handleStartMission = useCallback(() => {
-    setRoute('briefing');
-  }, [setRoute]);
+    onStartMission();
+  }, [onStartMission]);
 
   const handleOpenRooms = useCallback(() => {
     setRoute('rooms');
@@ -438,7 +441,7 @@ export const Landing: React.FC<LandingProps> = ({ setRoute, completedRooms }) =>
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button 
-                  onClick={() => { setShowTrailer(false); setRoute('briefing'); }}
+                  onClick={() => { setShowTrailer(false); onStartMission(); }}
                   className="cyber-btn px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2"
                 >
                   <Fingerprint className="w-4 h-4" /> Authenticate & Begin

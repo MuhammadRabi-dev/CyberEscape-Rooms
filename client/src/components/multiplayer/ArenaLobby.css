@@ -1,0 +1,207 @@
+.player-arena {
+  min-height: 100vh;
+  padding: 40px 20px;
+  color: #d9e1ef;
+  background:
+    radial-gradient(ellipse at top,#102c30,transparent 45%),
+    #080b12;
+}
+
+.player-arena-shell {
+  max-width: 760px;
+  margin: auto;
+  text-align: center;
+}
+
+.player-arena-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #394758;
+  padding-bottom: 20px;
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+
+.player-arena-header span {
+  color: #ff4057;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-arena-header small {
+  color: #46e6d4;
+}
+
+.player-arena-scanner {
+  width: 180px;
+  height: 180px;
+  margin: 40px auto 25px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #46e6d4;
+}
+
+.scanner-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed #46e6d466;
+  border-radius: 50%;
+  animation: arena-spin 16s linear infinite;
+}
+
+.scanner-ring.second {
+  inset: 18px;
+  border-color: #ff405766;
+  animation-direction: reverse;
+  animation-duration: 10s;
+}
+
+.player-arena-scanner > svg {
+  filter: drop-shadow(0 0 15px #46e6d455);
+}
+
+.player-arena h1 {
+  font-size: clamp(25px,5vw,45px);
+  color: #46e6d4;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.player-arena p {
+  color: #8190a5;
+  font-size: 11px;
+  letter-spacing: .12em;
+  margin-top: 12px;
+}
+
+.operative-name {
+  font-size: 32px;
+  margin: 25px 0;
+  letter-spacing: .15em;
+}
+
+.player-arena-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.player-arena-stats > div {
+  border: 1px solid #394758;
+  background: #101827;
+  padding: 22px 10px;
+}
+
+.player-arena-stats small {
+  display: block;
+  color: #8190a5;
+  font-size: 11px;
+  letter-spacing: .1em;
+}
+
+.player-arena-stats strong {
+  display: block;
+  color: #46e6d4;
+  font-size: 32px;
+  font-family: monospace;
+  margin-top: 14px;
+}
+
+.player-roster {
+  padding: 20px;
+  border: 1px solid #394758;
+  background: #101827;
+  max-height: 310px;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.player-roster h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9cc8ff;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.player-roster-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #263343;
+}
+
+.player-roster-row svg {
+  color: #9cc8ff;
+}
+
+.player-roster-row span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.player-roster-row small {
+  color: #46e6d4;
+  font-size: 10px;
+}
+
+.player-arena-status {
+  margin-top: 25px;
+  padding: 28px 15px;
+  border: 1px solid #ff4057;
+  background: #ff40570b;
+  color: #ff4057;
+}
+
+.player-arena-status svg {
+  display: block;
+  margin: 0 auto 15px;
+}
+
+.player-arena-status strong {
+  font-size: 13px;
+  letter-spacing: .1em;
+}
+
+.player-arena-status.live {
+  border-color: #46e6d4;
+  color: #46e6d4;
+}
+
+.player-arena-error {
+  color: #ff4057 !important;
+}
+
+.player-exit {
+  display: inline-flex;
+  gap: 10px;
+  padding: 14px 22px;
+  margin-top: 20px;
+  border: 1px solid #394758;
+  background: #101827;
+  color: #9cc8ff;
+  cursor: pointer;
+}
+
+.player-arena footer {
+  margin-top: 40px;
+  font-size: 10px;
+  color: #64748b;
+  letter-spacing: .15em;
+}
+
+@keyframes arena-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanner-ring {
+    animation: none;
+  }
+}

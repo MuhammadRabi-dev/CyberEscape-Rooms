@@ -1,3 +1,4 @@
+import { requestArenaCertificate } from '../services/arenaApi';
 import React, { useEffect, useState } from 'react';
 import { Award, CheckCircle2, RefreshCcw, Download } from 'lucide-react';
 import { getReport } from '../services/api';
@@ -5,23 +6,90 @@ import confetti from 'canvas-confetti';
 
 interface DebriefProps {
   sessionId: string;
+  username: string;
+  mode: string;
+  startedAt: string;
+  completedAt?: string;
+  stoppedAt?: string;
   score: number;
   completedRooms: string[];
   setRoute: (route: string) => void;
   resetGame: () => void;
 }
 
-export const Debrief: React.FC<DebriefProps> = ({ sessionId, score, completedRooms, resetGame }) => {
+export const Debrief: React.FC<DebriefProps> = ({ sessionId, score, completedRooms, resetGame,
+  username, mode, startedAt, completedAt, stoppedAt }) => {
   const [report, setReport] = useState<any | null>(null);
 
+  const [certificateError, setCertificateError] = useState('');
+
+  const missionComplete = ['x-ray', 'code-breaker', 'spot-the-scam']
+    .every(room => completedRooms.includes(room));
+
+  const certificateEligible = missionComplete && Boolean(completedAt);
+
+  const exportCertificate = async () => {
+    if (!certificateEligible || !completedAt) return;
+
+    try {
+      setCertificateError('');
+      const { downloadCertificate } =
+        await import('../services/certificate');
+
+      if (mode === 'multiplayer') {
+        const verified =
+          await requestArenaCertificate(sessionId);
+
+        downloadCertificate({
+          ...verified,
+          certificateId: verified.id
+        });
+      } else {
+        downloadCertificate({
+          sessionId,
+          username,
+          mode,
+          score,
+          startedAt,
+          completedAt,
+          completedRooms
+        });
+      }
+    } catch (error) {
+      setCertificateError(
+        error instanceof Error
+          ? error.message
+          : 'Certificate generation failed.'
+      );
+    }
+  };
+  const finalTime = completedAt || stoppedAt;
+
+  const duration = finalTime
+    ? Math.max(0, Math.floor(
+        (Date.parse(finalTime) - Date.parse(startedAt)) / 1000
+      ))
+    : null;
+
+  const timeLabel = duration !== null
+    ? String(Math.floor(duration / 60)).padStart(2, '0') +
+      ':' + String(duration % 60).padStart(2, '0')
+    : 'IN PROGRESS';
+
   useEffect(() => {
-    getReport(sessionId).then(res => setReport(res));
+    if (mode !== 'multiplayer') {
+      getReport(sessionId).then(setReport).catch(() => {});
+    }
+  }, [sessionId, mode]);
+
+  useEffect(() => {
+    if (!missionComplete) return;
     confetti({
       particleCount: 100,
       spread: 70,
       origin: { y: 0.6 }
     });
-  }, [sessionId]);
+  }, [sessionId, missionComplete]);
 
   return (
     <div className="max-w-4xl mx-auto p-6 md:p-12 space-y-8">
@@ -35,7 +103,12 @@ export const Debrief: React.FC<DebriefProps> = ({ sessionId, score, completedRoo
         </div>
 
         <span className="text-xs font-mono text-[#46E6D4]">MISSION DEBRIEF REPORT</span>
-        <h2 className="text-3xl font-black uppercase text-[#D9E1EF]">Operational Certification</h2>
+        <h2 className="text-3xl font-black uppercase text-[#D9E1EF]">{missionComplete ? 'Mission Accomplished' : 'Mission Progress'}</h2>
+        <p className="text-xl font-bold text-[#D9E1EF]">{username}</p>
+        <p className="text-sm font-mono text-[#9CC8FF]">
+          {mode === 'multiplayer' ? 'BLACKSITE ARENA' : 'SOLO OPERATIVE'}
+          {' // '} {timeLabel}
+        </p>
 
         <div className="flex justify-center gap-6 pt-2">
           <div className="cyber-panel px-6 py-3 border-[#46E6D4]/30">
@@ -76,20 +149,44 @@ export const Debrief: React.FC<DebriefProps> = ({ sessionId, score, completedRoo
 
       </div>
 
+      {certificateError && (
+        <p role="alert" className="text-sm text-red-400">
+          {certificateError}
+        </p>
+      )}
+
+      {certificateEligible && (
+        <div className="cyber-panel p-6 text-center"
+          style={{ borderColor: '#D4B978' }}>
+          <Award size={40} color="#D4B978"
+            style={{ margin: '0 auto 12px' }} />
+          <h3 style={{ color: '#D4B978',
+            fontSize: '20px', fontWeight: 800 }}>
+            CERTIFICATE UNLOCKED
+          </h3>
+          <p className="text-sm text-[#D9E1EF]/70 mt-2">
+            Your personalized mission achievement record is ready.
+          </p>
+        </div>
+      )}
+
       {/* Action Buttons */}
       <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
         <button 
-          onClick={resetGame}
+          onClick={resetGame} disabled={mode === 'multiplayer'}
           className="cyber-panel px-6 py-3 rounded-lg text-sm font-semibold flex items-center gap-2 hover:border-[#46E6D4] text-[#D9E1EF]"
         >
           <RefreshCcw className="w-4 h-4 text-[#46E6D4]" /> Replay Mission
         </button>
 
         <button 
-          onClick={() => alert('Debrief report downloaded successfully.')}
+          disabled={!certificateEligible}
+          onClick={exportCertificate}
           className="cyber-btn px-8 py-3 rounded-lg text-sm font-bold flex items-center gap-2 uppercase"
         >
-          <Download className="w-4 h-4" /> Export Report (PDF/JSON)
+          <Download className="w-4 h-4" /> {certificateEligible
+            ? 'DOWNLOAD CERTIFICATE'
+            : 'COMPLETE ALL CHAMBERS'}
         </button>
       </div>
 

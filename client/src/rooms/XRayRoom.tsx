@@ -1,5 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { completeRoom } from '../services/api';
+import {
+  isArenaSession,
+  submitArenaPuzzle,
+  requestArenaHint
+} from '../services/arenaApi';
 
 type Stage = 'lab' | 'evidence' | 'terminal' | 'identity' | 'report' | 'vault';
 type Progress = { evidence: boolean; terminal: boolean; identity: boolean; report: boolean; vault: boolean };
@@ -82,7 +87,7 @@ interface XRayRoomProps {
 export const XRayRoom: React.FC<XRayRoomProps> = ({ sessionId, setRoute, onRoomComplete }) => {
   const key = `blacksite-ghostprint-${sessionId}`;
   const [progress, setProgress] = useState<Progress>(() => {
-    try { return { ...initial, ...JSON.parse(sessionStorage.getItem(key) || '{}') }; }
+    try { return { ...initial, ...JSON.parse(localStorage.getItem(key) || '{}') }; }
     catch { return initial; }
   });
   const [stage, setStage] = useState<Stage>('lab');
@@ -100,10 +105,16 @@ export const XRayRoom: React.FC<XRayRoomProps> = ({ sessionId, setRoute, onRoomC
   const reportReady = progress.evidence && progress.terminal && progress.identity;
   const vaultReady = reportReady && progress.report;
 
+  // Recover room-map clearance from a previously completed vault.
+  useEffect(() => {
+    if (!progress.vault) return;
+    onRoomComplete('x-ray');
+  }, [progress.vault, onRoomComplete]);
+
   const update = (id: keyof Progress) => {
     const next = { ...progress, [id]: true };
     setProgress(next);
-    sessionStorage.setItem(key, JSON.stringify(next));
+    localStorage.setItem(key, JSON.stringify(next));
   };
   const go = (id: Stage) => { setStage(id); setFeedback(''); setFinishError(''); };
   const finish = async () => {
@@ -118,6 +129,78 @@ export const XRayRoom: React.FC<XRayRoomProps> = ({ sessionId, setRoute, onRoomC
       setFinishError('Could not record completion. Check the backend connection and retry.');
     } finally { setBusy(false); }
   };
+  const verifyPuzzle = async (
+    id: 'evidence' | 'terminal' | 'identity' | 'report',
+    answer: string[],
+    localCorrect: boolean,
+    successMessage: string,
+    failureMessage: string
+  ) => {
+    if (busy) return;
+
+    setBusy(true);
+
+    try {
+      let correct = localCorrect;
+      let awarded = '';
+
+      if (isArenaSession(sessionId)) {
+        const result = await submitArenaPuzzle(
+          sessionId,
+          'xray-' + id,
+          answer
+        );
+
+        correct = result.correct === true;
+
+        if (correct) {
+          awarded = result.alreadySolved
+            ? ' // Previously verified'
+            : ' // +' + result.pointsAwarded + ' XP';
+        }
+      }
+
+      if (correct) {
+        update(id);
+        setFeedback(successMessage + awarded);
+      } else {
+        setFeedback(failureMessage);
+      }
+    } catch {
+      setFeedback(
+        'CONNECTION ERROR // Verification unavailable. Retry.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const revealHint = async (
+    id: string,
+    message: string
+  ) => {
+    if (busy) return;
+
+    setBusy(true);
+
+    try {
+      if (isArenaSession(sessionId)) {
+        await requestArenaHint(
+          sessionId,
+          'xray-' + id
+        );
+      }
+
+      setFeedback(message);
+    } catch {
+      setFeedback(
+        'CONNECTION ERROR // Hint unavailable. Retry.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const card = 'rounded-xl border border-rose-500/25 bg-[#101720]/95 p-5 shadow-[0_12px_40px_#0008]';
   const button = 'rounded-lg border border-rose-400/35 bg-[#1b1d29] px-4 py-3 text-left text-sm text-slate-100 transition hover:border-rose-400 hover:bg-[#30202a]';
   const select = 'mt-2 w-full rounded-lg border border-slate-600 bg-[#0b121b] p-3 text-slate-100';
@@ -174,19 +257,55 @@ export const XRayRoom: React.FC<XRayRoomProps> = ({ sessionId, setRoute, onRoomC
               <div className={card + ' mt-4'}><h3 className="font-bold">SUBMIT EVIDENCE</h3>
                 <label className="mt-4 block text-sm">Suspicious message<select className={select} value={selectedEmail} onChange={e=>setSelectedEmail(e.target.value)}><option value="">Choose file</option><option value="a">E-01</option><option value="b">E-02</option><option value="c">E-03</option></select></label>
                 <label className="mt-4 block text-sm">Strongest reason<select className={select} value={emailReason} onChange={e=>setEmailReason(e.target.value)}><option value="">Choose reasoning</option><option value="time">Late-night timing alone proves an attack</option><option value="domain">Sender domain differs from the organizer's published domain</option><option value="urgent">Urgency alone proves compromise</option></select></label>
-                <div className="mt-5 flex flex-wrap gap-3"><button className={primary} onClick={()=>{if(selectedEmail==='b'&&emailReason==='domain'){update('evidence');setFeedback('E-02 verified. The domain mismatch supports suspicion, not definitive attribution.')}else setFeedback('Not verified. Compare the actual sender domain with the published organizer domain.');}}>VERIFY EVIDENCE</button><button className={button} onClick={()=>setFeedback('Hint: Look closely at the two conference domains. They are not identical.')}>HINT</button></div></div>
+                <div className="mt-5 flex flex-wrap gap-3"><button className={primary} disabled={busy || progress.evidence}
+    onClick={() => void verifyPuzzle(
+      'evidence',
+      [selectedEmail, emailReason],
+      selectedEmail === 'b' && emailReason === 'domain',
+      'E-02 verified. The domain mismatch supports suspicion, not definitive attribution.',
+      'Not verified. Compare the actual sender domain with the published organizer domain.'
+    )}>VERIFY EVIDENCE</button><button className={button} disabled={busy || progress.evidence}
+    onClick={() => void revealHint(
+      'evidence',
+      'Hint: Look closely at the two conference domains. They are not identical.'
+    )}>HINT</button></div></div>
             </>}
             {stage === 'terminal' && <div className={card}><p className="font-mono text-xs text-rose-400">LOG RECONSTRUCTION / FIVE EVENTS</p><p className="my-4 text-slate-300">The conference email arrived at 02:11. Select the remaining events in chronological order.</p>
               <div className="grid gap-3 md:grid-cols-2">{logs.filter(l=>!order.includes(l.time)).map(l=><button key={l.time} className={button} onClick={()=>setOrder(v=>[...v,l.time])}>{l.name}</button>)}</div>
               <div className="my-4 rounded-lg bg-[#080e16] p-4 font-mono text-sm text-rose-200">{order.join(' → ') || 'No events selected'}</div>
-              <div className="flex flex-wrap gap-3"><button className={button} onClick={()=>{setOrder([]);setFeedback('')}}>RESET</button><button className={primary} onClick={()=>{if(JSON.stringify(order)===JSON.stringify(timelineAnswer)){update('terminal');setFeedback('Timeline verified: link, login, archive access, download, alert.')}else setFeedback('Sequence incorrect. Recheck the timestamps and try again.')}}>VERIFY TIMELINE</button><button className={button} onClick={()=>setFeedback('Hint: The earliest event is the link opening at 02:13.')}>HINT</button></div></div>}
+              <div className="flex flex-wrap gap-3"><button className={button} onClick={()=>{setOrder([]);setFeedback('')}}>RESET</button><button className={primary} disabled={busy || progress.terminal}
+    onClick={() => void verifyPuzzle(
+      'terminal',
+      order,
+      JSON.stringify(order) === JSON.stringify(timelineAnswer),
+      'Timeline verified: link, login, archive access, download, alert.',
+      'Sequence incorrect. Recheck the timestamps and try again.'
+    )}>VERIFY TIMELINE</button><button className={button} disabled={busy || progress.terminal}
+    onClick={() => void revealHint(
+      'terminal',
+      'Hint: The earliest event is the link opening at 02:13.'
+    )}>HINT</button></div></div>}
             {stage === 'identity' && <div className={card}><p className="font-mono text-xs text-rose-400">IDENTITY TELEMETRY</p><pre className="my-5 overflow-x-auto whitespace-pre-wrap rounded-lg border border-slate-700 bg-[#080e16] p-4 text-xs leading-7 text-slate-300">{`ACCOUNT: ayaan@blacksite.example\n\nSESSION A / 01:55 / Registered workstation\nSESSION B / 02:17 / Unrecognized browser and device\nSESSION C / 08:30 / Registered workstation`}</pre>
               <p className="mb-3">Which assessment is supported?</p>{[['a','Session A proves compromise.'],['b','Session B requires investigation; the unfamiliar device alone is not conclusive proof.'],['c','All successful logins are malicious.']].map(([id,label])=><label key={id} className="mb-3 block rounded-lg border border-slate-700 bg-[#101720] p-4 text-sm"><input type="radio" name="identity" checked={identity===id} onChange={()=>setIdentity(id)} className="mr-3 accent-rose-500" />{label}</label>)}
-              <button className={primary} onClick={()=>{if(identity==='b'){update('identity');setFeedback('Identity findings verified. Preserve logs and investigate the unfamiliar session.')}else setFeedback('Not verified. Avoid claiming more than the available evidence supports.')}}>VERIFY FINDINGS</button></div>}
+              <button className={primary} disabled={busy || progress.identity}
+    onClick={() => void verifyPuzzle(
+      'identity',
+      [identity],
+      identity === 'b',
+      'Identity findings verified. Preserve logs and investigate the unfamiliar session.',
+      'Not verified. Avoid claiming more than the available evidence supports.'
+    )}>VERIFY FINDINGS</button></div>}
             {stage === 'report' && <div className={card}>{!reportReady ? <><h3 className="text-xl font-bold text-rose-300">REPORT LOCKED</h3><p className="mt-3 text-slate-300">Complete Evidence Archive, Forensic Terminal and Identity Database first.</p></> : <><p className="font-mono text-xs text-rose-400">INCIDENT ASSESSMENT / XR-001</p><p className="my-4">Select the most defensible conclusion.</p>
               { [['a','The archive download proves who operated the device.'],['b','The email, unfamiliar login and archive activity support a possible compromise requiring investigation.'],['c','A successful login rules out compromise.']].map(([id,label])=><label key={id} className="mb-3 block rounded-lg border border-slate-700 bg-[#101720] p-4 text-sm"><input type="radio" name="conclusion" checked={conclusion===id} onChange={()=>setConclusion(id)} className="mr-3 accent-rose-500" />{label}</label>)}
               <p className="my-4">Recommended response:</p>{[['a','Ignore the incident.'],['b','Preserve logs, review sessions and escalate to the security team.']].map(([id,label])=><label key={id} className="mb-3 block rounded-lg border border-slate-700 bg-[#101720] p-4 text-sm"><input type="radio" name="response" checked={response===id} onChange={()=>setResponse(id)} className="mr-3 accent-rose-500" />{label}</label>)}
-              <button className={primary} onClick={()=>{if(conclusion==='b'&&response==='b'){update('report');setFeedback('Incident report accepted. Vault authorization granted.')}else setFeedback('Report rejected. Base your conclusion and response on the collected evidence.')}}>SUBMIT INCIDENT REPORT</button></>}</div>}
+              <button className={primary} disabled={busy || progress.report}
+    onClick={() => void verifyPuzzle(
+      'report',
+      [conclusion, response],
+      conclusion === 'b' && response === 'b',
+      'Incident report accepted. Vault authorization granted.',
+      'Report rejected. Base your conclusion and response on the collected evidence.'
+    )}>SUBMIT INCIDENT REPORT</button></>}</div>}
             {stage === 'vault' && <div className={card}>{progress.vault ? <><h3 className="text-3xl font-black text-emerald-300">CHAMBER 01 CLEARED ✓</h3><p className="my-4 text-slate-300">Operation Ghostprint investigation complete. The security vault is unlocked.</p><button className={primary} onClick={()=>setRoute('rooms')}>CONTINUE TO ROOM MAP →</button></> : !vaultReady ? <><h3 className="text-2xl font-bold text-rose-300">ACCESS DENIED</h3><p className="mt-3 text-slate-300">Complete all investigation stages and submit the incident report to unlock the vault.</p></> : <><h3 className="text-2xl font-bold text-emerald-300">ACCESS AUTHORIZED</h3><p className="my-4 text-slate-300">All four investigation requirements verified. Unlock the chamber to record room completion.</p><button className={primary} disabled={busy} onClick={finish}>{busy?'RECORDING COMPLETION...':'UNLOCK SECURITY VAULT'}</button>{finishError&&<p role="alert" className="mt-4 text-rose-300">{finishError}</p>}</>}</div>}
             {feedback && <div role="status" className="mt-4 rounded-lg border border-rose-400/40 bg-[#101720] p-4 text-sm text-rose-100">{feedback}</div>}
             {stage!=='vault' && progress[stage] && <button className={primary+' mt-5'} onClick={()=>go('lab')}>✓ VERIFIED — RETURN TO LAB</button>}

@@ -176,3 +176,129 @@
     animation: none;
   }
 }
+
+
+/* BLACKSITE CINEMATIC RECOVERY UPGRADE */
+
+.recovery-overlay {
+  --recovery-accent: #46e6d4;
+  --recovery-rgb: 70, 230, 212;
+  overflow-y: auto;
+}
+
+.recovery-code-breaker {
+  --recovery-accent: #b88aff;
+  --recovery-rgb: 184, 138, 255;
+}
+
+.recovery-spot-the-scam {
+  --recovery-accent: #ff526c;
+  --recovery-rgb: 255, 82, 108;
+}
+
+.recovery-final {
+  --recovery-accent: #f5d78e;
+  --recovery-rgb: 245, 215, 142;
+}
+
+.recovery-overlay .recovery-backdrop {
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(var(--recovery-rgb), .16),
+      transparent 65%
+    ),
+    repeating-linear-gradient(
+      0deg, transparent 0,
+      transparent 3px,
+      rgba(255,255,255,.015) 4px
+    );
+}
+
+.recovery-overlay .recovery-emblem {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  margin: 45px auto;
+  color: var(--recovery-accent);
+  border-color: var(--recovery-accent);
+  background: rgba(var(--recovery-rgb), .08);
+  box-shadow: 0 0 45px rgba(var(--recovery-rgb), .2);
+}
+
+.recovery-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.recovery-ring.ring-outer {
+  inset: -20px;
+  border: 2px solid rgba(var(--recovery-rgb), .12);
+  border-top-color: var(--recovery-accent);
+  border-bottom-color: var(--recovery-accent);
+  animation: recovery-spin 5s linear infinite;
+}
+
+.recovery-ring.ring-inner {
+  inset: -10px;
+  border: 1px dashed var(--recovery-accent);
+  opacity: .65;
+  animation: recovery-spin 9s linear reverse infinite;
+}
+
+.recovery-overlay .recovery-status,
+.recovery-overlay .recovery-integrity strong,
+.recovery-overlay .recovery-eyebrow {
+  color: var(--recovery-accent);
+}
+
+.recovery-overlay h2 {
+  text-shadow: 0 0 35px rgba(var(--recovery-rgb), .35);
+}
+
+.recovery-confirmation {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.recovery-confirmation span {
+  padding: 11px 14px;
+  border: 1px solid rgba(var(--recovery-rgb), .3);
+  background: rgba(var(--recovery-rgb), .06);
+  border-radius: 4px;
+  color: var(--recovery-accent);
+  font: 11px ui-monospace, monospace;
+  letter-spacing: 1px;
+}
+
+.recovery-overlay .recovery-progress-fill {
+  background: linear-gradient(
+    90deg, #354052, var(--recovery-accent)
+  );
+  box-shadow: 0 0 18px var(--recovery-accent);
+}
+
+.recovery-overlay .recovery-continue {
+  border-color: var(--recovery-accent);
+  color: var(--recovery-accent);
+  background: rgba(var(--recovery-rgb), .08);
+}
+
+.recovery-overlay .recovery-continue:hover {
+  background: rgba(var(--recovery-rgb), .2);
+  box-shadow: 0 0 28px rgba(var(--recovery-rgb), .3);
+}
+
+@keyframes recovery-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recovery-ring {
+    animation: none !important;
+  }
+}

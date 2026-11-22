@@ -43,3 +43,18 @@ XRAY_BACKUPS/
 # Additional backup versions
 *.before-*
 *.original.*
+
+# BLACKSITE private database
+server/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.before-*
+
+# BLACKSITE development archives
+/blacksite-live-lobby*/
+/client/cipher-backup/
+/client/deception-backup/
+*.speed-backup
+*.back-fix-backup
+*.backup-*

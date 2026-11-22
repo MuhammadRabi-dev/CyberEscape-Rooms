@@ -1,6 +1,8 @@
+import { isArenaSession, completeArenaRoom } from './arenaApi';
 import type { Challenge, GameSession, AnswerResponse } from '../types';
 
-const API_BASE = 'http://localhost:5000/api/v1';
+const API_BASE =
+  import.meta.env.VITE_API_BASE || '/api/v1';
 
 // Local fallback challenges if backend is offline
 const LOCAL_CHALLENGES: Challenge[] = [
@@ -80,16 +82,32 @@ export async function fetchChallenges(): Promise<Challenge[]> {
   }
 }
 
-export async function createSession(): Promise<GameSession> {
+export async function createSession(username?: string): Promise<GameSession> {
   try {
     const res = await fetch(`${API_BASE}/sessions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'guest' })
+      body: JSON.stringify({
+        mode: username ? 'solo' : 'guest',
+        username: username || undefined
+      })
     });
     if (!res.ok) throw new Error('API failed');
     return await res.json();
   } catch {
+    if (username) {
+      return {
+        id: 'solo_' + crypto.randomUUID(),
+        username,
+        mode: 'solo',
+        status: 'active',
+        currentRoom: 'x-ray',
+        score: 0,
+        completedRooms: [],
+        attempts: {},
+        startedAt: new Date().toISOString()
+      };
+    }
     return localSession;
   }
 }
@@ -105,6 +123,10 @@ export async function getSession(sessionId: string): Promise<GameSession> {
 }
 
 export async function submitAnswer(sessionId: string, challengeId: string, answer: string, hintsUsed: number = 0): Promise<AnswerResponse> {
+  if (isArenaSession(sessionId)) {
+    throw new Error('Use authenticated arena puzzle submission');
+  }
+
   try {
     const res = await fetch(`${API_BASE}/sessions/${sessionId}/answers`, {
       method: 'POST',
@@ -130,6 +152,10 @@ export async function submitAnswer(sessionId: string, challengeId: string, answe
 }
 
 export async function completeRoom(sessionId: string, roomId: string): Promise<any> {
+  if (isArenaSession(sessionId)) {
+    return await completeArenaRoom(sessionId, roomId);
+  }
+
   try {
     const res = await fetch(`${API_BASE}/sessions/${sessionId}/complete`, {
       method: 'POST',

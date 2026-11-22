@@ -1,16 +1,28 @@
+import { arenaRouter } from './arena';
+import { saveRecord, loadRecords } from './database';
 import express, { Request, Response } from 'express';
-import cors from 'cors';
+import { resolve } from 'path';
+import { existsSync } from 'fs';
+import { randomUUID } from 'crypto';
 import { CHALLENGES, Challenge } from './challenges';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Frame-Options', 'DENY');
+  next();
+});
 app.use(express.json());
+app.use('/api/v1/arena', arenaRouter);
 
 interface GameSession {
   id: string;
   mode: string;
+  username?: string;
   status: 'active' | 'completed';
   currentRoom: string;
   score: number;
@@ -20,11 +32,20 @@ interface GameSession {
   completedAt?: string;
 }
 
-const sessions: Map<string, GameSession> = new Map();
+const sessions: Map<string, GameSession> = new Map(
+  loadRecords<GameSession>('solo_sessions')
+    .map(row => [row.id, row.payload])
+);
+
+function persistSession(session: GameSession) {
+  saveRecord('solo_sessions', session.id, session);
+}
+
+console.log('[BLACKSITE] Restored solo sessions:', sessions.size);
 
 // Helper to generate random session ID
 function generateSessionId(): string {
-  return 'sess_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+  return 'sess_' + randomUUID();
 }
 
 // GET /api/v1/health
@@ -54,10 +75,22 @@ app.get('/api/v1/challenges/:id', (req: Request, res: Response) => {
 
 // POST /api/v1/sessions
 app.post('/api/v1/sessions', (req: Request, res: Response) => {
+  const username = typeof req.body.username === 'string'
+    ? req.body.username.trim()
+    : '';
+
+  if (req.body.mode === 'solo' &&
+      (username.length < 2 || username.length > 24)) {
+    return res.status(400).json({
+      error: 'Username must contain 2-24 characters'
+    });
+  }
+
   const sessionId = generateSessionId();
   const newSession: GameSession = {
     id: sessionId,
     mode: req.body.mode || 'guest',
+    username: username || undefined,
     status: 'active',
     currentRoom: 'x-ray',
     score: 0,
@@ -65,6 +98,7 @@ app.post('/api/v1/sessions', (req: Request, res: Response) => {
     attempts: {},
     startedAt: new Date().toISOString()
   };
+  persistSession(newSession);
   sessions.set(sessionId, newSession);
   res.status(201).json(newSession);
 });
@@ -116,6 +150,8 @@ app.post('/api/v1/sessions/:id/answers', (req: Request, res: Response) => {
     session.score += pointsAwarded;
   }
 
+  persistSession(session);
+
   res.json({
     correct: isCorrect,
     pointsAwarded,
@@ -150,6 +186,8 @@ app.post('/api/v1/sessions/:id/complete', (req: Request, res: Response) => {
     session.completedAt = new Date().toISOString();
   }
 
+  persistSession(session);
+
   res.json({
     success: true,
     completedRooms: session.completedRooms,
@@ -167,6 +205,7 @@ app.get('/api/v1/sessions/:id/report', (req: Request, res: Response) => {
 
   res.json({
     sessionId: session.id,
+    username: session.username,
     mode: session.mode,
     status: session.status,
     score: session.score,
@@ -177,6 +216,34 @@ app.get('/api/v1/sessions/:id/report', (req: Request, res: Response) => {
     recommendation: 'Practice continuous cyber hygiene and verify senders before interacting with unverified links or requests.'
   });
 });
+
+// BLACKSITE PRODUCTION FRONTEND
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({
+    error: 'API endpoint not found'
+  });
+});
+
+const frontendPath = resolve(
+  __dirname, '../../client/dist'
+);
+
+const frontendIndex = resolve(
+  frontendPath, 'index.html'
+);
+
+if (existsSync(frontendIndex)) {
+  app.use(express.static(frontendPath));
+
+  app.get('/', (_req, res) => {
+    res.sendFile(frontendIndex);
+  });
+
+  console.log('[BLACKSITE] Production frontend enabled');
+} else {
+  console.warn('[BLACKSITE] Frontend build not found');
+}
 
 app.listen(PORT, () => {
   console.log(`Cyber Escape Room API running on port ${PORT}`);

@@ -69,6 +69,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, setRoute, score, c
 
         {/* Score & Audio Toggle */}
         <div className="flex items-center gap-4">
+          <button
+            onClick={() => setRoute('host')}
+            className="px-3 py-2 border border-[#FF4057]/60 bg-[#FF4057]/10 text-[#FF4057] rounded-md text-xs font-bold tracking-wider hover:bg-[#FF4057]/20 transition-colors"
+          >
+            HOST ARENA
+          </button>
+
           <div className="cyber-panel px-3 py-1 flex items-center gap-2 border-[#46E6D4]/40">
             <Award className="w-4 h-4 text-[#46E6D4]" />
             <span className="text-xs font-mono text-[#D9E1EF]">SCORE: <strong className="text-[#46E6D4]">{score}</strong></span>

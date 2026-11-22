@@ -4,18 +4,20 @@ import './RecoverySequence.css';
 
 interface RecoverySequenceProps {
   roomId: string;
+  arenaMode?: boolean;
   completedCount: number;
   onContinue: () => void;
 }
 
 const roomNames: Record<string, string> = {
   'x-ray': 'DIGITAL FOOTPRINT X-RAY',
-  'code-breaker': 'CIPHER BREAKER',
-  'spot-the-scam': 'PHISHING DEFENSE',
+  'code-breaker': 'CIPHER VAULT',
+  'spot-the-scam': 'DECEPTION PROTOCOL',
 };
 
 export const RecoverySequence: React.FC<RecoverySequenceProps> = ({
   roomId,
+  arenaMode = false,
   completedCount,
   onContinue,
 }) => {
@@ -24,7 +26,7 @@ export const RecoverySequence: React.FC<RecoverySequenceProps> = ({
   const finalRecovery = completedCount === 3;
 
   return (
-    <div className="recovery-overlay" role="dialog" aria-modal="true" aria-labelledby="recovery-title">
+    <div className={`recovery-overlay recovery-${roomId}${finalRecovery ? " recovery-final" : ""}`} role="dialog" aria-modal="true" aria-labelledby="recovery-title">
       <div className="recovery-backdrop" />
 
       <div className="recovery-content">
@@ -33,6 +35,8 @@ export const RecoverySequence: React.FC<RecoverySequenceProps> = ({
         </div>
 
         <div className="recovery-emblem">
+          <div className="recovery-ring ring-outer" />
+          <div className="recovery-ring ring-inner" />
           <ShieldCheck size={42} strokeWidth={1.5} />
         </div>
 
@@ -47,6 +51,12 @@ export const RecoverySequence: React.FC<RecoverySequenceProps> = ({
         <p className="recovery-room-name">
           {roomNames[roomId] || 'MISSION COMPLETE'}
         </p>
+
+        <div className="recovery-confirmation">
+          <span>{arenaMode ? '✓ SERVER VERIFIED' : '✓ CHAMBER CLEARED'}</span>
+          <span>{finalRecovery ? '+150 XP' : '+50 XP'}</span>
+          <span>{completedCount}/3 RECOVERED</span>
+        </div>
 
         <div className="recovery-integrity">
           <span>{previousIntegrity}%</span>
@@ -63,7 +73,9 @@ export const RecoverySequence: React.FC<RecoverySequenceProps> = ({
 
         <div className="recovery-footer">
           <span>CORE INTEGRITY RESTORED</span>
-          <span>+50 BONUS POINTS</span>
+          <span>{finalRecovery
+          ? '+50 CHAMBER / +100 MISSION BONUS'
+          : '+50 BONUS POINTS'}</span>
         </div>
 
         <button

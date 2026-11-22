@@ -1,0 +1,93 @@
+.mission-telemetry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 13px 5%;
+  background: linear-gradient(
+    110deg, #080b12, #101827, #100b12
+  );
+  border-top: 1px solid #46e6d420;
+  border-bottom: 1px solid #46e6d430;
+}
+
+.mission-telemetry > div:not(.mt-progress) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #46e6d4;
+}
+
+.mission-telemetry small {
+  display: block;
+  color: #8492a8;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+}
+
+.mission-telemetry strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  font-family: monospace;
+  color: #d9e1ef;
+}
+
+.mt-timer strong {
+  font-size: 25px;
+  color: #46e6d4;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 15px #46e6d450;
+}
+
+.mt-status {
+  font-size: 10px;
+  color: #46e6d4;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.mt-finished {
+  color: #d4b675;
+}
+
+.mt-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: #ffffff08;
+}
+
+.mt-progress > div {
+  height: 100%;
+  background: #46e6d4;
+  box-shadow: 0 0 12px #46e6d4;
+  transition: width 600ms ease;
+}
+
+@media (max-width: 650px) {
+  .mission-telemetry {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .mission-telemetry strong {
+    font-size: 14px;
+  }
+
+  .mt-timer strong {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-progress > div {
+    transition: none;
+  }
+}

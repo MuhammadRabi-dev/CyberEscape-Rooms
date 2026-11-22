@@ -1,0 +1,12 @@
+.deception-cinema { position: relative; isolation: isolate; min-height: calc(100vh - 70px); background: #05070b; color: #e5eef6; overflow: hidden; }
+.deception-cinema__video, .deception-cinema__final-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.deception-cinema__video { z-index: -2; }
+.deception-cinema__shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg,rgba(3,5,10,.18),rgba(3,5,10,.08) 50%,rgba(3,5,10,.40)); }
+.deception-cinema__content { position: relative; z-index: 1; min-height: inherit; }
+.deception-cinema__escape { position: absolute; bottom: 7%; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px; width: max-content; max-width: 92%; text-align: center; background: rgba(5,8,15,.86); border: 1px solid #36d6e6; box-shadow: 0 0 30px #0ff3; font: 600 12px/1.5 monospace; letter-spacing: .16em; }
+.deception-cinema__escape button { padding: 12px 18px; border: 1px solid #f04a59; background: #6a0d1e; color: white; cursor: pointer; font: inherit; letter-spacing: .12em; }
+.deception-cinema__escape button:hover, .deception-cinema__escape button:focus-visible { background: #b51b36; box-shadow: 0 0 20px #f3345577; }
+.deception-cinema__finale { position: fixed; inset: 0; z-index: 9999; background: #000; }
+.deception-cinema__final-video { object-fit: cover; }
+.deception-cinema__fallback { position: absolute; bottom: 24px; right: 24px; z-index: 2; background: #101b23dd; border: 1px solid #67e3e8; color: white; padding: 10px 16px; cursor: pointer; }
+.deception-cinema__complete { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: #030b12bb; font: 700 clamp(16px,2vw,28px) monospace; letter-spacing: .1em; color: #77f5ee; }

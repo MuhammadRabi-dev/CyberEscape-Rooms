@@ -1,0 +1,251 @@
+
+/* BLACKSITE 3.0 — IDENTITY.EXE */
+.ix-shell{color:#d8e8f5;font-family:monospace;margin:18px 0}
+.ix-shell button{cursor:pointer;font-family:inherit;transition:background .2s,border-color .2s,transform .2s}
+.ix-shell button:disabled{opacity:.45;cursor:not-allowed}
+.ix-shell button:not(:disabled):hover{border-color:#8af5ef}
+.ix-shell p{font-size:12px;line-height:1.7}
+.ix-topbar,.ix-panel-title{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.ix-topbar{padding:13px 16px;background:#0b1525;border:1px solid #38516b;font-size:10px;letter-spacing:1px}
+.ix-alert{color:#ff647b;animation:ix-blink 1.5s infinite}
+.ix-live{color:#76e4d5}
+.ix-stage{display:grid;grid-template-columns:1.25fr 1fr;min-height:340px;border:1px solid #46526c;border-top:0;background:#090f1c}
+.ix-video{position:relative;min-height:340px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#24435a 0%,#0c182a 42%,#070b16 90%);display:flex;justify-content:center;align-items:center}
+.ix-video:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49%,#58b7ce13 50%,transparent 51%);background-size:32px 100%}
+.ix-scanlines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 4px,#0007 5px);z-index:3;pointer-events:none}
+.ix-signal{position:absolute;top:17px;left:16px;z-index:4;color:#8ed5e1;font-size:10px}
+.ix-avatar{position:relative;width:190px;height:230px;opacity:.28;filter:blur(5px);transition:opacity .5s,filter .5s}
+.ix-connected{opacity:1;filter:drop-shadow(0 0 24px #42a6d5aa);animation:ix-flicker 6s infinite}
+.ix-avatar-head{position:absolute;top:12px;left:52px;width:86px;height:106px;background:linear-gradient(140deg,#5595b3,#122a46);border-radius:45% 45% 42% 42%;border:2px solid #69bed0}
+.ix-avatar-shoulders{position:absolute;bottom:0;width:190px;height:120px;border-radius:90px 90px 15px 15px;background:linear-gradient(160deg,#214b69,#081627);border:2px solid #478cac}
+.ix-avatar-glitch{position:absolute;left:0;top:95px;width:100%;height:5px;background:#ff527a;box-shadow:0 0 18px #ff527a;animation:ix-glitch 4s steps(1) infinite}
+.ix-video-bottom{position:absolute;bottom:18px;left:18px;right:18px;z-index:4;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:10px}
+.ix-video-bottom strong{color:#e4f7ff}.ix-video-bottom span{color:#ff9aaa}
+.ix-side{padding:24px;background:linear-gradient(135deg,#0c1828,#14111f)}
+.ix-eyebrow{color:#f18ca2;font-size:10px;letter-spacing:1px}
+.ix-side h2{font-size:clamp(23px,4vw,38px);letter-spacing:2px;color:white;margin:14px 0}
+.ix-wave{display:flex;align-items:center;gap:4px;height:60px;margin:20px 0;border-block:1px solid #34485c}
+.ix-wave i{display:block;width:4px;background:#63d7e1;border-radius:3px;animation:ix-wave 1.4s ease-in-out infinite alternate}
+.ix-wave i:nth-child(3n){animation-delay:.4s}.ix-wave i:nth-child(4n){animation-delay:.8s}
+.ix-objective{border-left:3px solid #62dfd6;background:#12283a;padding:12px;margin:15px 0}
+.ix-objective strong{font-size:11px;color:#90f7ea}
+.ix-transcript,.ix-reply{padding:15px;background:#172237;border:1px solid #405775;margin-top:16px}
+.ix-transcript small,.ix-reply strong{color:#ff9bad;font-size:10px}
+.ix-main-button,.ix-directory button,.ix-hints button{padding:13px 15px;background:#183748;color:#a5fff0;border:1px solid #55a99e;font-size:11px;margin-top:12px}
+.ix-panel{background:#0b1727;border:1px solid #37526c;padding:18px;margin-top:15px}
+.ix-panel-title{padding-bottom:12px;border-bottom:1px solid #30475b}
+.ix-panel-title h3{color:#99eae5;font-size:12px;margin:0}
+.ix-panel-title span{color:#f49cad;font-size:10px}
+.ix-question-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+.ix-question-grid button{padding:15px;text-align:left;background:#14253a;color:#d9e9f4;border:1px solid #435c73;font-size:11px;line-height:1.6}
+.ix-question-grid button span{display:block;color:#ff94aa;margin-bottom:10px}
+.ix-question-grid button.ix-visited{border-color:#69d5c9;background:#193a43}
+.ix-reply small{color:#91d5cc;line-height:1.6}
+.ix-signal-row{padding:15px 0;border-bottom:1px solid #2e465c}
+.ix-signal-row>strong{font-size:12px;color:#edf7ff}
+.ix-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.ix-buttons button{padding:10px;background:#162b40;color:#b5cbdc;border:1px solid #48617a;font-size:10px}
+.ix-buttons button.ix-selected,.ix-decision-options button.ix-selected{background:#18423e;border-color:#6fe4cc;color:#c1fff0}
+.ix-directory-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.ix-directory-grid>div{padding:15px;background:#112338;border:1px solid #3b5971}
+.ix-directory-grid strong{color:#a4f2e6;font-size:11px}
+.ix-confirmation{color:#9cf5db;border-left:3px solid #60c6a8;padding-left:10px}
+.ix-decision-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.ix-decision-options button{padding:15px;background:#15263b;border:1px solid #465c74;color:#e1eef8;text-align:left}
+.ix-decision-options strong,.ix-decision-options small{display:block}
+.ix-decision-options strong{font-size:11px;margin-bottom:9px}
+.ix-decision-options small{color:#a6b9c8;line-height:1.6}
+.ix-feedback,.ix-success{margin-top:15px;padding:16px;font-size:12px;border:1px solid}
+.ix-feedback{background:#321824;color:#ffb9c7;border-color:#a75b72}
+.ix-success{background:#11362f;color:#b3ffeb;border-color:#4fb99a}
+.ix-victory{text-align:center;padding:35px 15px;margin-top:15px;border:1px solid #5fe1c5;background:radial-gradient(ellipse,#13483e,#091a24)}
+.ix-victory span{color:#a1f6e1;font-size:11px}.ix-victory h2{color:white;letter-spacing:3px}
+.ix-hints{padding:15px;margin-top:15px;border:1px solid #38516a;background:#0e1b2b}
+@keyframes ix-wave{to{height:8px;opacity:.45}}
+@keyframes ix-blink{50%{opacity:.35}}
+@keyframes ix-glitch{0%,87%,93%,100%{transform:translateX(0);opacity:.1}89%{transform:translateX(14px);opacity:1}91%{transform:translateX(-12px);opacity:.9}}
+@keyframes ix-flicker{0%,94%,100%{opacity:1}95%{opacity:.65}97%{opacity:.9}}
+@media(max-width:760px){.ix-stage,.ix-directory-grid{grid-template-columns:1fr}.ix-question-grid,.ix-decision-options{grid-template-columns:1fr}.ix-video{min-height:280px}}
+@media(prefers-reduced-motion:reduce){.ix-shell *{animation:none!important}}
+
+
+/* IDENTITY.EXE — PHANTOM DIRECTOR WORLD */
+.ix-world-scene {
+  position:fixed!important;
+  inset:0!important;
+  z-index:2147482000;
+  width:100vw;
+  height:100dvh;
+  overflow:hidden;
+  background:#02050b;
+  color:#d5edf5;
+  font-family:monospace;
+}
+.ix-world-video {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+}
+.ix-world-vignette {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,#000b,transparent 30%,
+    transparent 65%,#000d);
+}
+.ix-world-header {
+  position:absolute;
+  z-index:5;
+  top:18px;
+  left:26px;
+  right:26px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:15px;
+  text-shadow:0 2px 12px #000;
+}
+.ix-world-header small {
+  font-size:10px;
+  letter-spacing:2px;
+  color:#91cadc;
+}
+.ix-world-header h2 {
+  font-size:clamp(19px,2.5vw,30px);
+  letter-spacing:3px;
+  color:#f0f9ff;
+  margin:6px 0;
+}
+.ix-world-header span {
+  color:#9cbacb;
+  font-size:11px;
+  letter-spacing:2px;
+}
+.ix-world-header button,
+.ix-world-console-header button {
+  background:#04101bdc;
+  border:1px solid #658ea7;
+  color:#e0f6ff;
+  padding:11px 15px;
+  cursor:pointer;
+  font:11px monospace;
+}
+.ix-world-prompt {
+  position:absolute;
+  top:19%;
+  left:50%;
+  transform:translateX(-50%);
+  background:#020a13c9;
+  border:1px solid #3b657b;
+  padding:10px 16px;
+  font-size:11px;
+  letter-spacing:1px;
+  white-space:nowrap;
+  z-index:2;
+  text-align:center;
+}
+.ix-world-hotspot {
+  position:absolute;
+  z-index:3;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:6px;
+  color:#a8ecff;
+  cursor:pointer;
+}
+.ix-zone-left {left:8%;top:34%;width:23%;height:35%}
+.ix-zone-center {left:35%;top:29%;width:30%;height:40%}
+.ix-zone-right {left:70%;top:35%;width:23%;height:38%}
+.ix-world-hotspot>span {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:27px;
+  opacity:.7;
+  text-shadow:0 0 12px #65dcff;
+}
+.ix-world-hotspot small {
+  position:absolute;
+  left:50%;
+  bottom:-28px;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  background:#03121ded;
+  padding:8px 10px;
+  border:1px solid #6cb8d2;
+  opacity:0;
+  pointer-events:none;
+  font-size:10px;
+}
+.ix-world-hotspot:hover,
+.ix-world-hotspot:focus-visible {
+  background:#64d6ff12;
+  border-color:#9bdfff;
+  box-shadow:inset 0 0 30px #62cfff22,0 0 22px #62cfff33;
+}
+.ix-world-hotspot:hover small,
+.ix-world-hotspot:focus-visible small {opacity:1}
+.ix-world-footer {
+  position:absolute;
+  bottom:16px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:18px;
+  padding:12px 17px;
+  background:#020a13dd;
+  border:1px solid #35536b;
+  font-size:10px;
+  white-space:nowrap;
+  z-index:2;
+}
+.ix-world-overlay {
+  position:absolute;
+  inset:0;
+  z-index:10;
+  display:grid;
+  place-items:center;
+  padding:15px;
+  background:#000d;
+  backdrop-filter:blur(8px);
+}
+.ix-world-console {
+  width:min(1100px,97vw);
+  max-height:94dvh;
+  overflow:auto;
+  background:#050d18;
+  border:1px solid #4e8ba6;
+  padding:16px;
+  box-shadow:0 0 90px #000;
+}
+.ix-world-console-header {
+  position:sticky;
+  top:0;
+  z-index:20;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  background:#071c2b;
+  border:1px solid #315f77;
+  font-size:11px;
+  letter-spacing:1px;
+}
+.ix-world-console .ix-shell {margin:12px 0}
+@media(max-width:700px) {
+  .ix-world-header {left:12px;right:12px;top:12px}
+  .ix-world-prompt {top:23%;width:88%;white-space:normal;font-size:9px}
+  .ix-world-footer {gap:8px;font-size:8px;padding:9px}
+  .ix-world-console {padding:8px}
+  .ix-zone-left {left:3%;width:30%}
+  .ix-zone-center {left:34%;width:32%}
+  .ix-zone-right {left:67%;width:30%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ix-world-hotspot {transition:none}
+}
